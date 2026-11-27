@@ -29,8 +29,9 @@
   /* ---------- top bar ---------- */
   #lista{flex:none;height:44px;display:flex;align-items:center;gap:18px;padding:0 14px;
     background:rgba(8,16,34,.7);border-bottom:1px solid var(--line)}
-  #home{color:#6f81a8;text-decoration:none;font-size:17px;line-height:1;opacity:.65;flex:none;margin-right:-8px}
-  #home:hover{opacity:1}
+  #home{color:#8ea1c4;text-decoration:none;font-size:14px;line-height:1;flex:none;
+    border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  #home:hover{color:var(--txt);border-color:var(--acc)}
   #logo{font-weight:800;font-size:19px;white-space:nowrap}
   #logo span{color:var(--acc)}
   #hud{display:flex;gap:18px;align-items:baseline;font-size:15px;color:var(--dim);flex:1;justify-content:center}
@@ -175,7 +176,7 @@
 
 <div id="app">
   <header id="lista">
-    <a id="home" href="index.html" title="Zpět na rozcestník" tabindex="-1">🏠</a>
+    <a id="home" href="index.html" title="Zpět na rozcestník" tabindex="-1">← Rozcestník</a>
     <div id="logo">❄ Vánoční <span>závod</span></div>
     <div id="hud" hidden>
       <span class="trat" id="hudTrat"></span>
