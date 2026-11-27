@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deset prstů — závod v psaní</title>
+<style>
+  :root{
+    --bg:#0e1524; --panel:#182238; --panel2:#212d47; --line:#31405e;
+    --txt:#e9eefb; --dim:#93a3c2; --ok:#38d39f; --bad:#ff6b6b; --acc:#ffd166;
+    --p0:#e05252; --p1:#e08a3c; --p2:#d8c53a; --p3:#4a9de0; --p4:#8a94a6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:18px 16px 8px;text-align:center}
+  h1{margin:0 0 4px;font-size:28px}
+  header p{margin:4px auto;max-width:760px;color:var(--dim);font-size:15px}
+  .tabs{margin:14px 0 0}
+  .tabs button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:999px;
+    padding:8px 16px;margin:3px;cursor:pointer;font-size:15px}
+  .tabs button.on{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:700}
+  main{max-width:1000px;margin:0 auto;padding:12px 12px 24px}
+  section{display:none}
+  section.on{display:block}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+  .radek{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  select,button.akce,input[type=text]{font-size:16px;border-radius:10px;padding:10px 13px;
+    background:#0b111d;color:var(--txt);border:1px solid var(--line)}
+  button.akce{background:var(--acc);color:#1a1200;border:0;font-weight:700;cursor:pointer}
+  button.vedle{background:var(--panel2);color:var(--txt);border:1px solid var(--line);cursor:pointer}
+  #text{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;line-height:1.7;letter-spacing:1px;
+    background:#0b111d;border:1px solid var(--line);border-radius:12px;padding:18px;min-height:120px;word-break:break-word}
+  #text span{z-index:1}
+  #text span.hot{background:var(--acc);color:#1a1200;border-radius:4px}
+  #text span.ok{color:var(--ok)}
+  #text span.spatne{background:var(--bad);color:#fff;border-radius:4px}
+  .staty{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:15px;color:var(--dim)}
+  .staty b{color:var(--txt);font-size:19px}
+  .draha{position:relative;height:54px;background:#0b111d;border:1px solid var(--line);border-radius:12px;margin-top:12px;overflow:hidden}
+  .draha .cil{position:absolute;right:6px;top:14px;font-size:22px}
+  .bezec{position:absolute;top:13px;font-size:24px;transition:left .15s linear}
+  .duch{position:absolute;top:32px;font-size:15px;opacity:.75;transition:left .15s linear}
+  #klavesnice{margin:14px auto 0;max-width:1000px;padding:10px 12px 18px;user-select:none;
+    position:sticky;bottom:0;background:linear-gradient(180deg,rgba(14,21,36,.55),var(--bg) 35%);z-index:5}
+  .kb-rada{display:flex;justify-content:center;gap:5px;margin-bottom:5px}
+  .kl{width:46px;height:46px;border-radius:9px;background:#222d45;border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:17px;position:relative}
+  .kl.malicky{width:64px}
+  .kl.pauza{width:230px}
+  .kl .prst{position:absolute;bottom:2px;left:0;right:0;height:4px;border-radius:2px}
+  .kl.hot{background:var(--acc);color:#1a1200;font-weight:700;transform:translateY(-2px)}
+  .kl .dom{position:absolute;top:4px;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:#4a5b7d}
+  .legenda{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:8px}
+  .legenda i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  table.zeb{width:100%;border-collapse:collapse;font-size:15px}
+  table.zeb th,table.zeb td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left}
+  table.zeb th{color:var(--dim);font-weight:600}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .vysledek{font-size:17px;margin-top:10px}
+  .skryt{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏁 Deset prstů</h1>
+  <p>Psát všemi prsty není talent — je to návyk. Tady si ho vybuduješ: barevná klávesnice ti
+     řekne, kterým prstem máš na kterou klávesu. <strong>Nedívej se na ruce — koukej na obrazovku.</strong></p>
+  <div class="tabs">
+    <button data-tab="prsty" class="on">1️⃣ Prsty</button>
+    <button data-tab="slova">2️⃣ Slova</button>
+    <button data-tab="zavod">3️⃣ Závod 60 s</button>
+    <button data-tab="zebricek">🏆 Žebříček</button>
+  </div>
+</header>
+
+<main>
+  <section id="tab-prsty" class="on">
+    <div class="panel">
+      <div class="radek">
+        <label>Nácvik: <select id="cvik"></select></label>
+        <button class="akce" id="start-prsty">Začni (nebo napiš první písmeno)</button>
+        <button class="vedle" id="znovu-prsty">Znovu</button>
+      </div>
+      <p class="staty" style="margin-bottom:0">
+        Prst pro tuto klávesu: <b id="prst-ted">—</b></p>
+    </div>
+    <div class="panel">
+      <div id="text-prsty" class="text"></div>
+      <div class="staty" id="staty-prsty"></div>
+    </div>
+  </section>
+
+  <section id="tab-slova">
+    <div class="panel">
+      <div class="radek">
+        <button class="akce" id="start-slova">Další slovo</button>
+        <button class="vedle" id="znovu-slova">Znovu</button>
+        <span class="staty" style="margin:0">Kol: <b id="kolo-slova">0</b></span>
+      </div>
+    </div>
+    <div class="panel">
+      <div id="text-slova" class="text"></div>
+      <div class="staty" id="staty-slova"></div>
+    </div>
+  </section>
+
+  <section id="tab-zavod">
+    <div class="panel">
+      <div class="radek">
+        <label>Soupeř: <select id="sila">
+          <option value="60">🐢 pomalý (60 znaků/min)</option>
+          <option value="100" selected>🐇 střední (100 znaků/min)</option>
+          <option value="160">🐆 rychlý (160 znaků/min)</option>
+        </select></label>
+        <button class="akce" id="start-zavod">Start — 60 sekund</button>
+      </div>
+      <div class="draha">
+        <div class="bezec" id="bezec" style="left:2px">🏃</div>
+        <div class="duch" id="duch" style="left:2px">👻 soupeř</div>
+        <div class="cil">🏁</div>
+      </div>
+    </div>
+    <div class="panel">
+      <div id="text-zavod" class="text"></div>
+      <div class="staty" id="staty-zavod"></div>
+      <div class="vysledek" id="vysledek-zavod"></div>
+    </div>
+  </section>
+
+  <section id="tab-zebricek">
+    <div class="panel">
+      <div class="radek">
+        <input type="text" id="jmeno" placeholder="tvoje jméno do žebříčku">
+        <button class="akce" id="uloz">Uložit výsledek závodu</button>
+        <button class="vedle" id="smaz">Vymazat žebříček</button>
+      </div>
+      <p class="staty" style="margin:8px 0 0">Žebříček se ukládá do tohoto počítače — soutěžíte spolu na jedné stanici.</p>
+    </div>
+    <div class="panel">
+      <table class="zeb" id="tabulka">
+        <thead><tr><th>#</th><th>Jméno</th><th>Znaků/min</th><th>Přesnost</th><th>Datum</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="klavesnice"></div>
+
+<script>
+/* ---------- rozložení české klávesnice (QWERTZ) ---------- */
+const RADY = [
+  [";","+","ě","š","č","ř","ž","ý","á","í","é"],
+  ["q","w","e","r","t","z","u","i","o","p","ú"],
+  ["a","s","d","f","g","h","j","k","l","ů"],
+  ["y","x","c","v","b","n","m",",",".","-"]
+];
+const DOMOVSKE = ["a","s","d","f","j","k","l","ů"];
+const PRSTY = {};
+function prirad(klavesy, prst){ klavesy.split("").forEach(k => PRSTY[k] = prst); }
+prirad(";qay", 0);        // levý malíček
+prirad("+wsx", 1);        // levý prsteník
+prirad("ěedc", 2);        // levý prostředník
+prirad("ščřrtfgvbž", 3);  // levý ukazovák (včetně kláves 4,5,6)
+prirad("ýáíuhjnm", 4);    // pravý ukazovák (klávesy 7,8,9)
+prirad("ék,", 5);         // pravý prostředník
+prirad("íl.", 6);         // pravý prsteník
+prirad("éúůop-", 7);      // pravý malíček
+const NAZVY = ["levý malíček","levý prsteník","levý prostředník","levý ukazovák",
+               "pravý ukazovák","pravý prostředník","pravý prsteník","pravý malíček"];
+const BARVY = ["var(--p0)","var(--p1)","var(--p2)","var(--p3)","var(--p3)","var(--p2)","var(--p1)","var(--p0)"];
+
+/* ---------- cvičení ---------- */
+const CVIKY = [
+  {nazev:"1. Domovská řada — levá ruka (a s d f)", text:"asdf asdf sad fad ad as df asdf"},
+  {nazev:"2. Domovská řada — pravá ruka (j k l ů)", text:"jklů jklů ůlkj lůjk kl ůl jk lů"},
+  {nazev:"3. Obě ruce dohromady", text:"asdf jklů asdf jklů fajl sad ůlk dům"},
+  {nazev:"4. Horní řada (q w e r t z u i o p)", text:"qwer uiop qwer uiop er ty ui op"},
+  {nazev:"5. Spodní řada (y x c v b n m)", text:"yxcv nbm, yxcv nbm, cv bm nx"},
+  {nazev:"6. Diakritika (ě š č ř ž ý á í é)", text:"ěščř žýáí éúů ěščř žýáí éúů řč žá"},
+  {nazev:"7. Krátká slova", text:"kód myš síť pero tisk data test pes les"},
+  {nazev:"8. Věta", text:"kroužek je super a píšu všemi prsty"}
+];
+const SLOVA = ["kód","myš","síť","pero","tisk","data","test","pes","les","robot","škola","klávesa",
+  "kroužek","řada","znak","prst","rychlý","přesný","závod","tým","cíl","start","hra","krok",
+  "výstup","vstup","program","obraz","chyba","oprava","hotovo","další","tabulka","klávesnice"];
+const VETA_ZAVOD = "kód myš síť pero tisk data test pes les robot škola klávesa kroužek řada znak prst " +
+  "rychlý přesný závod tým cíl start hra krok výstup program obraz chyba oprava hotovo tabulka";
+
+/* ---------- stav ---------- */
+let rezim = "prsty", text = "", pozice = 0, chyby = 0, startCas = null, casovac = null;
+let zavodBezi = false, zavodZbyva = 60, duchPozice = 0, duchRychlost = 100, vysledek = null;
+
+const $ = id => document.getElementById(id);
+const klavesa = k => k === " " ? " " : k.toLowerCase();
+
+/* ---------- klávesnice na obrazovce ---------- */
+function vykresliKlavesnici(){
+  const el = $("klavesnice");
+  el.innerHTML = RADY.map(rada => `<div class="kb-rada">` + rada.map(k => {
+    const prst = PRSTY[k] ?? 8;
+    const barva = BARVY[prst] ?? "var(--p4)";
+    const dom = DOMOVSKE.includes(k) ? `<span class="dom"></span>` : "";
+    const sirka = (k === ";" || k === "é" || k === "-") ? " malicky" : "";
+    return `<div class="kl${sirka}" id="kl-${k === " " ? "space" : k}">${k}<span class="prst" style="background:${barva}"></span>${dom}</div>`;
+  }).join("") + `</div>`).join("")
+  + `<div class="kb-rada"><div class="kl pauza" id="kl-space">mezerník — palec<span class="prst" style="background:var(--p4)"></span></div></div>`
+  + `<div class="legenda">
+       <span><i style="background:var(--p0)"></i>malíček</span>
+       <span><i style="background:var(--p1)"></i>prsteník</span>
+       <span><i style="background:var(--p2)"></i>prostředník</span>
+       <span><i style="background:var(--p3)"></i>ukazovák</span>
+       <span><i style="background:var(--p4)"></i>palec (mezerník)</span>
+       <span>• tečka = domovská klávesa (na tu patří prst, když nic nepíšeš)</span>
+     </div>`;
+}
+function zvyrazni(znak){
+  document.querySelectorAll(".kl.hot").forEach(e => e.classList.remove("hot"));
+  if (!znak) return;
+  const k = znak === " " ? "space" : znak.toLowerCase();
+  const el = $("kl-" + k);
+  if (el) el.classList.add("hot");
+  const prst = PRSTY[znak.toLowerCase()];
+  const nazev = znak === " " ? "palec (mezerník)" : (prst != null ? NAZVY[prst] : "—");
+  if ($("prst-ted")) $("prst-ted").textContent = znak === " " ? nazev : `${nazev}  →  „${znak}"`;
+}
+
+/* ---------- vykreslení textu ---------- */
+function vykresliText(kam){
+  const el = $("text-" + kam);
+  el.innerHTML = text.split("").map((ch, i) => {
+    let cls = "";
+    if (i < pozice) cls = "ok";
+    else if (i === pozice) cls = "hot";
+    return `<span class="${cls}">${ch === " " ? "&nbsp;" : ch}</span>`;
+  }).join("");
+}
+
+function staty(kam, znaky){
+  const sekundy = startCas ? (Date.now() - startCas) / 1000 : 0;
+  // tempo má smysl měřit, až když žák píše aspoň 3 sekundy
+  const cpm = sekundy >= 3 ? Math.round(znaky / sekundy * 60) : null;
+  const presnost = znaky + chyby > 0 ? Math.round(znaky / (znaky + chyby) * 100) : 100;
+  $("staty-" + kam).innerHTML =
+    `znaků/min <b>${cpm ?? "—"}</b> &nbsp; přesnost <b>${presnost} %</b> &nbsp; chyby <b>${chyby}</b> &nbsp; čas <b>${sekundy.toFixed(0)} s</b>`;
+  return {cpm: cpm ?? 0, presnost};
+}
+
+/* ---------- zpracování klávesy ---------- */
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (rezim === "zebricek") return;
+  if (e.key === "Tab") return;
+  if (e.key.length !== 1) { if (e.key === " ") e.preventDefault(); return; }
+  e.preventDefault();
+  if (rezim === "zavod") return zavodKlavesa(e.key);
+  if (rezim === "slova" && !text) return;
+  if (!text) return;
+  const ceka = text[pozice];
+  if (klavesa(e.key) === klavesa(ceka)) {
+    pozice++;
+    if (!startCas) startCas = Date.now();
+    if (pozice >= text.length) {
+      const s = staty(rezim, text.length);
+      if (rezim === "prsty") {
+        $("staty-prsty").innerHTML += ` &nbsp;<span class="ok">✅ cvik hotový!</span>`;
+      } else {
+        $("staty-slova").innerHTML += ` &nbsp;<span class="ok">✅ slovo hotové!</span>`;
+        $("kolo-slova").textContent = (+$("kolo-slova").textContent) + 1;
+        setTimeout(noveSlovo, 700);
+      }
+      vykresliText(rezim);
+      zvyrazni(null);
+      return;
+    }
+  } else {
+    chyby++;
+  }
+  vykresliText(rezim);
+  zvyrazni(text[pozice]);
+  staty(rezim, pozice);
+});
+
+/* ---------- režim PRSTY ---------- */
+function startPrsty(){
+  text = $("cvik").value;
+  pozice = 0; chyby = 0; startCas = null;
+  rezim = "prsty";
+  vykresliText("prsty"); zvyrazni(text[0]); staty("prsty", 0);
+}
+$("cvik").innerHTML = CVIKY.map((c, i) => `<option value="${c.text}">${c.nazev}</option>`).join("");
+$("cvik").onchange = startPrsty;
+$("start-prsty").onclick = startPrsty;
+$("znovu-prsty").onclick = startPrsty;
+
+/* ---------- režim SLOVA ---------- */
+function noveSlovo(){
+  rezim = "slova";
+  text = SLOVA[Math.floor(Math.random() * SLOVA.length)];
+  pozice = 0; chyby = 0; startCas = null;
+  vykresliText("slova"); zvyrazni(text[0]); staty("slova", 0);
+}
+$("start-slova").onclick = noveSlovo;
+$("znovu-slova").onclick = () => { $("kolo-slova").textContent = 0; noveSlovo(); };
+
+/* ---------- režim ZÁVOD ---------- */
+function startZavod(){
+  rezim = "zavod";
+  text = VETA_ZAVOD;
+  pozice = 0; chyby = 0; startCas = Date.now(); zavodBezi = true;
+  zavodZbyva = 60; duchPozice = 0;
+  duchRychlost = +$("sila").value;
+  $("vysledek-zavod").textContent = "";
+  $("bezec").style.left = "2px"; $("duch").style.left = "2px";
+  vykresliText("zavod"); zvyrazni(text[0]); staty("zavod", 0);
+  clearInterval(casovac);
+  casovac = setInterval(() => {
+    zavodZbyva--;
+    const sekundy = 60 - zavodZbyva;
+    // soupeř: znaky/min → znaky za sekundu
+    duchPozice = Math.min(text.length, duchRychlost / 60 * sekundy);
+    $("duch").style.left = (2 + duchPozice / text.length * 92) + "%";
+    $("bezec").style.left = (2 + pozice / text.length * 92) + "%";
+    staty("zavod", pozice);
+    if (zavodZbyva <= 0) konecZavodu();
+  }, 1000);
+}
+function zavodKlavesa(znak){
+  if (!zavodBezi) return;
+  if (klavesa(znak) === klavesa(text[pozice])) {
+    pozice++;
+    if (pozice >= text.length) { konecZavodu(); return; }
+  } else chyby++;
+  vykresliText("zavod"); zvyrazni(text[pozice]); staty("zavod", pozice);
+}
+function konecZavodu(){
+  clearInterval(casovac);
+  zavodBezi = false;
+  const s = staty("zavod", pozice);
+  const sekundy = Math.max(1, (Date.now() - startCas) / 1000);
+  const cpm = Math.round(pozice / sekundy * 60);
+  vysledek = {cpm, presnost: s.presnost, znaky: pozice, datum: new Date().toLocaleDateString("cs-CZ")};
+  const vyhral = pozice >= duchPozice;
+  $("vysledek-zavod").innerHTML = `${vyhral ? "🎉 Vyhrál jsi nad soupeřem!" : "👻 Soupeř byl dnes rychlejší — zkus to znovu."}
+    Napsal jsi <b>${pozice}</b> znaků, to je <b>${cpm} znaků/min</b> s přesností <b>${s.presnost} %</b>.
+    ${cpm < 80 ? "Tip: pomaleji a přesně — rychlost přijde sama." : "Paráda, to je slušné tempo!"}
+    <br>Chceš výsledek do žebříčku? Přepni na 🏆 Žebříček a ulož ho.`;
+}
+$("start-zavod").onclick = startZavod;
+
+/* ---------- ŽEBŘÍČEK ---------- */
+function nactiZebricek(){
+  try { return JSON.parse(localStorage.getItem("desetprstu") || "[]"); } catch(e){ return []; }
+}
+function vykresliZebricek(){
+  const data = nactiZebricek().sort((a, b) => b.cpm - a.cpm).slice(0, 20);
+  $("tabulka").querySelector("tbody").innerHTML = data.length
+    ? data.map((r, i) => `<tr><td>${i + 1}.</td><td>${r.jmeno}</td><td><b>${r.cpm}</b></td>
+        <td>${r.presnost} %</td><td>${r.datum}</td></tr>`).join("")
+    : `<tr><td colspan="5" style="color:var(--dim)">Zatím prázdné — odjeď závod a ulož se.</td></tr>`;
+}
+$("uloz").onclick = () => {
+  const jmeno = $("jmeno").value.trim();
+  if (!jmeno) { alert("Napiš nejdřív jméno."); return; }
+  if (!vysledek) { alert("Nejdřív odjeď závod (3️⃣ Závod 60 s)."); return; }
+  const data = nactiZebricek();
+  data.push({jmeno, ...vysledek});
+  localStorage.setItem("desetprstu", JSON.stringify(data));
+  vykresliZebricek();
+  $("jmeno").value = "";
+};
+$("smaz").onclick = () => {
+  if (confirm("Vymazat celý žebříček na tomto počítači?")) {
+    localStorage.removeItem("desetprstu"); vykresliZebricek();
+  }
+};
+
+/* ---------- přepínání záložek ---------- */
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  document.querySelectorAll("section").forEach(s => s.classList.remove("on"));
+  const t = b.dataset.tab;
+  $("tab-" + t).classList.add("on");
+  rezim = t;
+  if (t === "zebricek") { vykresliZebricek(); zvyrazni(null); }
+  if (t === "prsty" && !text) startPrsty();
+  if (t === "slova" && !text) noveSlovo();
+  if (t === "zavod") { text = VETA_ZAVOD; pozice = 0; chyby = 0; vykresliText("zavod"); zvyrazni(text[0]); staty("zavod", 0); }
+});
+
+/* ---------- start ---------- */
+vykresliKlavesnici();
+startPrsty();
+vykresliZebricek();
+</script>
+</body>
+</html>

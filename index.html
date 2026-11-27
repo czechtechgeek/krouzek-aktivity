@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Technický kroužek — hry a aktivity</title>
+<style>
+  :root{--bg:#0e1524;--panel:#182238;--line:#31405e;--txt:#e9eefb;--dim:#93a3c2;--acc:#ffd166}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#1c2a47,#0e1524 60%);
+       color:var(--txt);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  header{text-align:center;padding:44px 16px 10px}
+  h1{margin:0 0 8px;font-size:34px}
+  header p{margin:0 auto;max-width:640px;color:var(--dim)}
+  .snih{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .snih span{position:absolute;top:-10px;color:#cfe0ff;opacity:.55;animation:padat linear infinite}
+  @keyframes padat{to{transform:translateY(105vh) rotate(360deg)}}
+  main{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:24px 16px 60px;
+       display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+  a.karta{display:block;text-decoration:none;color:inherit;background:var(--panel);
+       border:1px solid var(--line);border-radius:16px;padding:20px;transition:transform .15s,border-color .15s}
+  a.karta:hover{transform:translateY(-3px);border-color:var(--acc)}
+  a.karta h2{margin:0 0 6px;font-size:21px}
+  a.karta p{margin:0;color:var(--dim);font-size:15px}
+  .stit{display:inline-block;font-size:13px;border-radius:999px;padding:2px 10px;margin-bottom:8px;
+       background:#24406b;color:#cfe0ff}
+  .stit.hot{background:#5a3a12;color:#ffd9a0}
+  footer{position:relative;z-index:1;text-align:center;color:var(--dim);font-size:14px;padding:0 16px 40px}
+  footer a{color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="snih" id="snih"></div>
+<header>
+  <h1>🎄 Technický kroužek</h1>
+  <p>Hry a aktivity pro ZŠ Pěnčín. Všechno funguje v prohlížeči — nic se neinstaluje.
+     Když chceš hrát bez internetu, stáhni si stránku do počítače (Ctrl+S).</p>
+</header>
+
+<main>
+  <a class="karta" href="vanocni-zavod.html">
+    <span class="stit hot">novinka</span>
+    <h2>🎄 Vánoční závod</h2>
+    <p>Závodíš se sněhulákem. Za každé správně napsané slovo se posuneš blíž k rozsvícenému
+       stromečku. Chyba = sněhová koule!</p>
+  </a>
+
+  <a class="karta" href="deset-prstu.html">
+    <span class="stit">trénink</span>
+    <h2>⌨️ Deset prstů</h2>
+    <p>Nauč se psát všemi prsty na české klávesnici. Barevná klávesnice ti řekne, kterým
+       prstem máš psát, a změří ti tempo i přesnost.</p>
+  </a>
+
+  <a class="karta" href="tajna-zprava.html">
+    <span class="stit">hlavolam</span>
+    <h2>🔐 Tajná zpráva</h2>
+    <p>Někdo poslal zašifrovanou zprávu. Pět šifer — morseovka, posun písmen, binárka,
+       čtení pozpátku a Base64. Vylušti je a přečteš, co v ní stojí.</p>
+  </a>
+</main>
+
+<footer>
+  Kroužek na ZŠ Pěnčín · vedoucí Jan Tichý ·
+  <a href="https://github.com/czechtechgeek/krouzek-aktivity">zdrojový kód</a>
+</footer>
+
+<script>
+// snowflakes — decorative only
+const el = document.getElementById("snih");
+const znaky = ["❄","❅","❆","•"];
+let html = "";
+for (let i = 0; i < 34; i++) {
+  const velikost = 8 + Math.random() * 14;
+  html += `<span style="left:${Math.random() * 100}%;font-size:${velikost}px;
+    animation-duration:${8 + Math.random() * 10}s;animation-delay:${-Math.random() * 12}s">
+    ${znaky[i % znaky.length]}</span>`;
+}
+el.innerHTML = html;
+</script>
+</body>
+</html>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tajná zpráva — dílna šifer</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#1b2233; --panel2:#232c42; --line:#33405c;
+    --txt:#e8edf7; --dim:#9aa8c4; --ok:#2ecc71; --bad:#ff6b6b; --acc:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header{padding:22px 20px 10px;text-align:center}
+  h1{margin:0 0 6px;font-size:30px}
+  header p{margin:6px auto;max-width:720px;color:var(--dim)}
+  .modes{margin:14px 0 4px}
+  .modes button{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+       border-radius:999px;padding:7px 16px;margin:0 4px;cursor:pointer;font-size:15px}
+  .modes button.on{background:var(--acc);color:#1a1200;border-color:var(--acc);font-weight:700}
+  .tajenka{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px auto;max-width:900px;padding:0 12px}
+  .slovo{min-width:96px;padding:10px 14px;border-radius:10px;background:var(--panel);
+       border:1px dashed var(--line);text-align:center;font-weight:700;letter-spacing:1px;color:#4d5b78}
+  .slovo.hotovo{background:#173a26;border:1px solid var(--ok);color:#bdf5d2}
+  main{max-width:900px;margin:0 auto;padding:0 12px 40px;display:grid;gap:14px}
+  .stan{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .stan.hotovo{border-color:var(--ok)}
+  .stan h2{margin:0 0 4px;font-size:19px}
+  .stan .typ{color:var(--dim);font-size:14px;margin:0 0 10px}
+  .sifra{font-family:ui-monospace,Menlo,Consolas,monospace;background:#0b0f18;border:1px solid var(--line);
+       border-radius:10px;padding:12px;font-size:19px;letter-spacing:2px;word-break:break-word;text-align:center}
+  .radek{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  input[type=text]{flex:1;min-width:200px;background:#0b0f18;border:1px solid var(--line);border-radius:10px;
+       color:var(--txt);padding:11px 13px;font-size:17px;letter-spacing:1px}
+  button.akce{background:var(--acc);color:#1a1200;border:0;border-radius:10px;padding:11px 18px;
+       font-size:16px;font-weight:700;cursor:pointer}
+  button.vedle{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;
+       padding:11px 16px;cursor:pointer}
+  .stav{min-height:22px;margin-top:8px;font-size:15px}
+  .stav.ok{color:var(--ok)} .stav.bad{color:var(--bad)}
+  .pomoc,.napoveda{display:none;margin-top:12px;background:var(--panel2);border:1px solid var(--line);
+       border-radius:10px;padding:12px;font-size:15px}
+  .pomoc.show,.napoveda.show{display:block}
+  table.tab{border-collapse:collapse;margin-top:6px;font-family:ui-monospace,monospace;font-size:14px}
+  table.tab td,table.tab th{border:1px solid var(--line);padding:3px 7px;text-align:center}
+  #final{display:none;max-width:900px;margin:0 auto 50px;padding:0 12px}
+  #final.show{display:block}
+  .vysvedceni{background:linear-gradient(180deg,#1d2b45,#16203a);border:2px solid var(--acc);
+       border-radius:16px;padding:22px;text-align:center}
+  .vysvedceni h2{margin:0 0 8px;color:var(--acc)}
+  .kód{font-family:ui-monospace,monospace;font-size:26px;letter-spacing:4px;margin:12px 0}
+  .bonus{margin-top:18px;background:var(--panel);border:1px dashed var(--acc);border-radius:14px;padding:16px}
+  .skryt{display:none}
+  @media print{body{background:#fff;color:#000}.modes,.akce,.vedle{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔐 Tajná zpráva</h1>
+  <p>Někdo ti poslal zašifrovanou zprávu. Každá šifra, kterou rozlouskneš, ti dá jedno slovo.
+     Vylušti všech pět a přečteš, co v ní stojí.</p>
+  <div class="modes">
+    <button id="m-ml" class="on">Mladší (4.–5.)</button>
+    <button id="m-st">Starší (6.–7.)</button>
+  </div>
+</header>
+
+<div class="tajenka" id="tajenka"></div>
+<main id="stanoviste"></main>
+
+<div id="final">
+  <div class="vysvedceni">
+    <h2>🏆 Zpráva rozluštěna!</h2>
+    <div class="kód" id="hotova-veta"></div>
+    <p>Kdo umí číst znaky, vidí víc než ten, kdo jen čte slova.</p>
+    <p><strong>Kód pro vedoucího:</strong> <span id="kod"></span></p>
+  </div>
+  <div class="bonus" id="bonus">
+    <h2 style="margin-top:0">🎁 Šifra navíc — pro mistry</h2>
+    <p class="typ">Tahle je jiná: písmena nejsou posunutá, jen <em>zpřeházená</em> — čti je po sloupcích.</p>
+    <div class="sifra" id="bonus-sifra"></div>
+    <div class="radek">
+      <input type="text" id="bonus-vstup" placeholder="co tam stojí?">
+      <button class="akce" id="bonus-zkontroluj">Zkontrolovat</button>
+      <button class="vedle" id="bonus-napoveda">Nápověda</button>
+    </div>
+    <div class="stav" id="bonus-stav"></div>
+    <div class="napoveda" id="bonus-napoveda-txt"></div>
+  </div>
+</div>
+
+<script>
+const SLOVA = ["KDO", "ZNÁ", "KÓD", "ČTE", "VÍC"];
+const VETA = "KDO ZNÁ KÓD, ČTE VÍC";
+
+const STANOVISTE = [
+  {
+    nazev: "Morseovka",
+    typ: "tečky a čárky",
+    sifra: "-.-  -..  ---",
+    odpoved: "KDO",
+    napoveda: "Tečka = E, čárka = T. Písmena jsou oddělená mezerou.",
+    pomoc: `<p>Mezera mezi písmeny, tři mezery mezi slovy:</p>
+      <table class="tab"><tr><th>K</th><th>D</th><th>O</th></tr>
+      <tr><td>-.-</td><td>-..</td><td>---</td></tr></table>`
+  },
+  {
+    nazev: "Posun písmen",
+    typ: "Caesarova šifra",
+    sifra: "C Q D",
+    odpoved: "ZNA",
+    napoveda: "Každé písmeno je posunuté o tři místa dopředu. Takže zpátky o tři dozadu.",
+    pomoc: `<p>Písmena jsou posunutá o <strong>3</strong> dopředu: A→D, B→E, C→F…<br>
+      Takže když vidíš <strong>C</strong>, bylo to <strong>Z</strong>.</p>`
+  },
+  {
+    nazev: "Binárka",
+    typ: "nuly a jedničky",
+    sifra: "1001011  1001111  1000100",
+    odpoved: "KOD",
+    napoveda: "Osmička jedniček a nul = jedno číslo. To číslo je pořadí písmene v abecedě (A = 65).",
+    pomoc: `<p>Převeď na číslo a najdi ho v tabulce:</p>
+      <table class="tab">
+        <tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th><th>J</th><th>K</th><th>L</th><th>M</th></tr>
+        <tr><td>65</td><td>66</td><td>67</td><td>68</td><td>69</td><td>70</td><td>71</td><td>72</td><td>73</td><td>74</td><td>75</td><td>76</td><td>77</td></tr>
+        <tr><th>N</th><th>O</th><th>P</th><th>Q</th><th>R</th><th>S</th><th>T</th><th>U</th><th>V</th><th>W</th><th>X</th><th>Y</th><th>Z</th></tr>
+        <tr><td>78</td><td>79</td><td>80</td><td>81</td><td>82</td><td>83</td><td>84</td><td>85</td><td>86</td><td>87</td><td>88</td><td>89</td><td>90</td></tr>
+      </table>
+      <p style="margin:8px 0 0">Nápověda: 1001011 = 64+8+2+1 = 75</p>`
+  },
+  {
+    nazev: "Pozpátku",
+    typ: "čti zrcadlově",
+    sifra: "E T Č",
+    odpoved: "CTE",
+    napoveda: "Slovo je napsané odzadu. Přečti ho zprava doleva.",
+    pomoc: `<p>Zkus to na papíře: napiš písmena a čti je od posledního k prvnímu.</p>`
+  },
+  {
+    nazev: "Base64",
+    typ: "šifra z internetu",
+    sifra: "VklD",
+    odpoved: "VIC",
+    napoveda: "Base64 — takhle se přenáší obrázky a e-maily. Zkus si to rozklíčovat: A=0, B=1…",
+    pomoc: `<p>Base64 používá 64 znaků (A–Z, a–z, 0–9, +, /). <strong>VklD</strong> je zakódované
+      třípísmenné slovo. Zkus hádat: první znak V, druhý k, třetí l, čtvrtý D.</p>
+      <p style="margin:8px 0 0">Když to nejde, napiš vedoucímu — má dekodér.</p>`
+  }
+];
+
+const BONUS = {
+  sifra: "S R I A F",
+  odpoved: "SIFRA",
+  text: "Písmena nejsou zašifrovaná, jen zpřeházená: jsou psaná po sloupcích. Napiš je do tabulky o 3 sloupcích a čti po řádcích.",
+  reseni: "SIFRA"
+};
+
+const norm = s => s.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Z0-9]/g, "");
+let rezim = "ml";
+const hotovo = new Array(STANOVISTE.length).fill(false);
+
+function vykresliTajenku() {
+  document.getElementById("tajenka").innerHTML = SLOVA.map((s, i) =>
+    `<div class="slovo ${hotovo[i] ? "hotovo" : ""}">${hotovo[i] ? s : "?????"}</div>`).join("");
+}
+
+function vykresliStanoviste() {
+  const el = document.getElementById("stanoviste");
+  el.innerHTML = STANOVISTE.map((s, i) => `
+    <section class="stan ${hotovo[i] ? "hotovo" : ""}" id="stan-${i}">
+      <h2>${i + 1}. ${s.nazev} ${hotovo[i] ? "✅" : ""}</h2>
+      <p class="typ">${s.typ}</p>
+      <div class="sifra">${s.sifra}</div>
+      ${hotovo[i] ? `<p class="stav ok">Vyřešeno — slovo <strong>${SLOVA[i]}</strong> je v tajence.</p>` : `
+      <div class="radek">
+        <input type="text" id="vstup-${i}" placeholder="napiš vyluštěné slovo" autocomplete="off">
+        <button class="akce" data-zk="${i}" data-i="${i}">Zkontrolovat</button>
+        <button class="vedle" data-nap="${i}">Nápověda</button>
+      </div>
+      <div class="stav" id="stav-${i}"></div>
+      <div class="napoveda" id="nap-${i}">${s.napoveda}</div>
+      <div class="pomoc ${rezim === "ml" ? "show" : ""}" id="pom-${i}">${s.pomoc}</div>`}
+    </section>`).join("");
+
+  el.querySelectorAll("[data-zk]").forEach(b => b.onclick = () => zkontroluj(+b.dataset.i));
+  el.querySelectorAll("[data-nap]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.nap;
+    document.getElementById("nap-" + i).classList.toggle("show");
+    const pom = document.getElementById("pom-" + i);
+    if (pom) pom.classList.toggle("show");
+  });
+  el.querySelectorAll("input[type=text]").forEach(inp => inp.onkeydown = e => {
+    if (e.key === "Enter") zkontroluj(+inp.id.split("-")[1]);
+  });
+}
+
+function zkontroluj(i) {
+  const vstup = document.getElementById("vstup-" + i);
+  const stav = document.getElementById("stav-" + i);
+  if (norm(vstup.value) === norm(STANOVISTE[i].odpoved)) {
+    hotovo[i] = true;
+    vykresliTajenku(); vykresliStanoviste(); zkontrolujKonec();
+  } else {
+    stav.className = "stav bad";
+    stav.textContent = "Zatím ne — zkus to jinak (nebo použij Nápovědu).";
+    vstup.select();
+  }
+}
+
+function zkontrolujKonec() {
+  if (hotovo.every(Boolean)) {
+    document.getElementById("final").classList.add("show");
+    document.getElementById("hotova-veta").textContent = VETA;
+    document.getElementById("kod").textContent = "SIFRA-" + SLOVA.map(s => norm(s)[0]).join("");
+    document.getElementById("final").scrollIntoView({behavior: "smooth"});
+  }
+}
+
+// obtížnost
+document.getElementById("m-ml").onclick = () => {
+  rezim = "ml";
+  document.getElementById("m-ml").classList.add("on");
+  document.getElementById("m-st").classList.remove("on");
+  vykresliStanoviste();
+};
+document.getElementById("m-st").onclick = () => {
+  rezim = "st";
+  document.getElementById("m-st").classList.add("on");
+  document.getElementById("m-ml").classList.remove("on");
+  vykresliStanoviste();
+};
+
+// bonus
+document.getElementById("bonus-sifra").textContent = BONUS.sifra;
+document.getElementById("bonus-zkontroluj").onclick = () => {
+  const st = document.getElementById("bonus-stav");
+  if (norm(document.getElementById("bonus-vstup").value) === norm(BONUS.odpoved)) {
+    st.className = "stav ok";
+    st.textContent = "🎖️ Mistr šifer! Slovo navíc: " + BONUS.reseni + " — napiš ho vedoucímu.";
+  } else {
+    st.className = "stav bad";
+    st.textContent = "Ještě ne. Zkus přečíst písmena v jiném pořadí.";
+  }
+};
+document.getElementById("bonus-napoveda").onclick = () =>
+  document.getElementById("bonus-napoveda-txt").classList.toggle("show");
+document.getElementById("bonus-napoveda-txt").textContent = BONUS.text;
+
+vykresliTajenku();
+vykresliStanoviste();
+</script>
+</body>
+</html>
