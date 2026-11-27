@@ -10,6 +10,9 @@
     --txt:#e8edf7; --dim:#9aa8c4; --ok:#2ecc71; --bad:#ff6b6b; --acc:#ffd166;
   }
   *{box-sizing:border-box}
+  a.home{position:fixed;top:12px;left:14px;z-index:30;text-decoration:none;color:var(--dim);
+    background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+  a.home:hover{color:var(--txt);border-color:var(--acc)}
   body{margin:0;background:var(--bg);color:var(--txt);
        font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   header{padding:22px 20px 10px;text-align:center}
@@ -56,6 +59,7 @@
 </style>
 </head>
 <body>
+<a class="home" href="index.html" title="Zpět na rozcestník">🏠 Zpět na rozcestník</a>
 <header>
   <h1>🔐 Tajná zpráva</h1>
   <p>Někdo ti poslal zašifrovanou zprávu. Každá šifra, kterou rozlouskneš, ti dá jedno slovo.

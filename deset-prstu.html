@@ -11,6 +11,9 @@
     --p0:#e05252; --p1:#e08a3c; --p2:#d8c53a; --p3:#4a9de0; --p4:#8a94a6;
   }
   *{box-sizing:border-box}
+  a.home{position:fixed;top:12px;left:14px;z-index:30;text-decoration:none;color:var(--dim);
+    background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
+  a.home:hover{color:var(--txt);border-color:var(--acc)}
   body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   header{padding:18px 16px 8px;text-align:center}
   h1{margin:0 0 4px;font-size:28px}
@@ -61,6 +64,7 @@
 </style>
 </head>
 <body>
+<a class="home" href="index.html" title="Zpět na rozcestník">🏠 Zpět na rozcestník</a>
 <header>
   <h1>🏁 Deset prstů</h1>
   <p>Psát všemi prsty není talent — je to návyk. Tady si ho vybuduješ: barevná klávesnice ti
